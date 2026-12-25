@@ -116,7 +116,7 @@ Claude 會在 `~/.claude/settings.json` 的 `extraKnownMarketplaces.ntu-cool` �
     帳密由瀏覽器填，腳本只負責按登入，不存也不讀帳密（尚未實測）。
 - Chrome 用不了時，可以在手機跟 Claude 說「用加密登入」：你在私人頁面輸入帳密，頁面加密後存進你自己的
   Google 雲端硬碟，電腦同步到就解密登入，換一把權杖。金鑰只能用一次、5 分鐘失效，帳密不經過對話，雲端上只有密文。
-  需要電腦開著、裝了雲端硬碟電腦版，而且 claude.ai 有連 Google Drive（尚未用真帳號實測）。
+  需要電腦開著、裝了雲端硬碟電腦版，而且 claude.ai 有連 Google Drive（2026-12-26 用真帳號實測可用）。
 
 ## 你的資料放哪
 
