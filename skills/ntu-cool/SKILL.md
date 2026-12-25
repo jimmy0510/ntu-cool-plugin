@@ -60,6 +60,7 @@ node "$CLAUDE_PLUGIN_ROOT/skills/ntu-cool/api.mjs" 'courses?enrollment_state=act
 
 1. `navigate` 到 `https://cool.ntu.edu.tw/login/saml`，會直接跳到 ADFS 登入頁（`adfs.ntu.edu.tw`），
    不用經過 COOL 的「以計中帳號登入」入口頁。
+   先等幾秒再看：有裝 True Key 這類會自動登入的密碼管理器，會自己登入回到 COOL，下面的步驟就不用做。
 2. 截圖看帳號、密碼欄有沒有被填好。**不要用 JS 讀欄位值判斷**：使用者還沒跟頁面互動前，
    Chrome 不讓網頁程式讀到自動填入的值，JS 會讀到空字串，但其實已經填了。
 3. 欄位是空的 → 用 `computer` 點一下帳號欄（`#ContentPlaceHolder1_UsernameTextBox`）。
@@ -69,6 +70,7 @@ node "$CLAUDE_PLUGIN_ROOT/skills/ntu-cool/api.mjs" 'courses?enrollment_state=act
 5. 他說按了 → 確認頁面回到 `cool.ntu.edu.tw` 且不在 `/login` 底下，就是登入成功。
 
 點了還是空的（使用者沒在這個瀏覽器存過密碼）就跳過整段，請他自己在分頁裡登入。
+Chrome 整個用不了、權杖也失效，或使用者指名要用加密登入 → 走〈加密登入〉。
 密碼存在 Google 密碼管理員的人，擴充功能要連在 Google Chrome 上，連在 Edge 上不會自動填。
 
 設定或登入完成後，**回頭把他原本問的事做完**，不要讓他重問一次。
@@ -109,6 +111,32 @@ node "$CLAUDE_PLUGIN_ROOT/skills/ntu-cool/api.mjs" 'courses?enrollment_state=act
    ({ createStatus: r.status, id: t.id ?? null, saved: s ? await s.text() : null })
    ```
 4. 背景程式印出 `✅ 已存到 …` 並結束就完成了，再跑一次 `--status` 確認是 `已設定`。
+
+## 加密登入（使用者只用手機）
+
+不靠 Chrome，用帳密登入 SSO 換一把權杖。使用者在私人 Artifact 輸入帳密，頁面在瀏覽器內加密，
+用**他自己的** Google Drive 連接器存成密文檔，經雲端硬碟電腦版同步到電腦，由 `login.mjs` 解密並登入。
+
+**帳密和密文都不經過你**：不要在對話裡問帳密、不要代填或代按表單、不要讀 `ntu-cool-login-*.txt`、
+不要轉交密文。他把帳密貼進對話了，就提醒他改密碼，並請他改用表單。
+
+需要：電腦開著、Google 雲端硬碟電腦版在執行、claude.ai 有連 Google Drive 連接器（兩邊同一個 Google 帳號）。
+
+1. **背景**執行（`run_in_background`），從啟動算起只有 5 分鐘，不要先做別的事：
+   ```bash
+   node "$CLAUDE_PLUGIN_ROOT/skills/ntu-cool/login.mjs"
+   ```
+   它印出公鑰，並把填好公鑰的表單寫到 `~/.ntu-cool/login-form.html`（裡面沒有機密）。
+2. 把那個檔案原樣放上**私人** Artifact「我的登入加密工具」。已經有同名的就更新那一個，網址不變。
+   工具不收工作資料夾以外的檔案，就先複製進來，放上去之後刪掉複本。
+   第一次建立時，要用 `declare_capabilities` 宣告（連接器名稱照使用者的顯示名稱）：
+   `{"mcp":{"servers":[{"server":"Google Drive","tools":["create_file"]}]}}`
+3. 給他連結，請他輸入帳密按「加密並登入」。跳出「Give this artifact access?」時由**他自己**按 Allow，你不能代按。
+4. 等背景程式結束：印 `✅ 權杖已存到 …` 就是成功，再用 `api.mjs` 做原本的事。
+
+- 印 `台大沒有接受這組帳密` → 請他確認帳密再重來。**不要連續重試**，帳號可能被鎖。
+- 印 `已逾時，沒有收到密文` → 沒送出，或雲端硬碟沒同步。每次重來都是新的公鑰，要重做第 1、2 步。
+- 改過 `login.mjs` 或 `login-form.html` 就跑 `node login.test.mjs`（用假伺服器，不會連到台大）。
 
 ## API 輔助函式
 

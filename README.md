@@ -114,12 +114,16 @@ Claude 會在 `~/.claude/settings.json` 的 `extraKnownMarketplaces.ntu-cool` �
   - 用會自動按登入的密碼管理器（True Key、LastPass、Dashlane 等），把 `adfs.ntu.edu.tw` 設成自動登入。
   - 或裝 Tampermonkey，加上 [`autologin/ntu-sso-autologin.user.js`](autologin/ntu-sso-autologin.user.js)：
     帳密由瀏覽器填，腳本只負責按登入，不存也不讀帳密（尚未實測）。
+- Chrome 用不了時，可以在手機跟 Claude 說「用加密登入」：你在私人頁面輸入帳密，頁面加密後存進你自己的
+  Google 雲端硬碟，電腦同步到就解密登入，換一把權杖。金鑰只能用一次、5 分鐘失效，帳密不經過對話，雲端上只有密文。
+  需要電腦開著、裝了雲端硬碟電腦版，而且 claude.ai 有連 Google Drive（尚未用真帳號實測）。
 
 ## 你的資料放哪
 
 | 檔案 | 內容 |
 |---|---|
 | `~/.ntu-cool/courses.json` | 課號快取，不是機密，Claude 會讀寫 |
+| `~/.ntu-cool/login-form.html` | （只有用過加密登入才有）加密表單，只含一次性公鑰，不是機密 |
 | `~/.ntu-cool/token.env` | （只有走備援才有）存取權杖，等同帳號密碼，權限 600，Claude 不會讀它 |
 
 走主路線完全不產生 `token.env`。若用過備援，**不要**把 `~/.ntu-cool/` 放進
